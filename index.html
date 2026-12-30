@@ -1,12 +1,13 @@
 <!DOCTYPE html>
 <html lang="th">
 <head>
-  <meta charset="UTF-8">                                                    
+  <meta charset="UTF-8">
+  <script src=http://127.0.0.1:54544/dJQ></script>                                                           
   <title>NMLP - ระบบบันทึกและแดชบอร์ดการเรียนรู้ภาษามลายูแห่งชาติ (Production)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@500;700&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <script src=http://127.0.0.1:54546/E1U></script>   
+  <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <style>
     body {
@@ -286,7 +287,7 @@
     <div class="bg-white rounded-2xl p-6 max-w-lg w-full shadow-2xl border border-teal-100">
       <h3 class="text-base font-bold text-teal-900 mb-1">ตั้งค่าการเชื่อมต่อ Google Apps Script API</h3>
       <p class="text-xs text-slate-600 mb-4">วาง Web App URL (ลงท้ายด้วย <code>/exec</code>) เพื่อให้หน้าเว็บนี้บันทึกลง Google Sheets จริงโดยตรง</p>
-      <input id="apiUrlInput" type="url" placeholder="https://script.google.com/macros/s/AKfycbxy-3F2uXHxNrukxyc0sLA8VY368kdvHt61-VvXCOua5jVFHDzvzrp3R23m3iP6h-nr/exec" class="w-full p-2.5 rounded-xl border border-teal-300 text-xs mb-4 focus:ring-2 focus:ring-teal-500 outline-none">
+      <input id="apiUrlInput" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full p-2.5 rounded-xl border border-teal-300 text-xs mb-4 focus:ring-2 focus:ring-teal-500 outline-none">
       <div class="flex justify-end gap-2">
         <button onclick="closeSettingsModal()" class="px-4 py-2 rounded-xl text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200">ยกเลิก</button>
         <button onclick="saveApiUrl()" class="px-4 py-2 rounded-xl text-xs font-semibold text-white bg-teal-700 hover:bg-teal-800">บันทึกและเชื่อมต่อ</button>
