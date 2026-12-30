@@ -2,8 +2,8 @@
 <html lang="th">
 <head>
   <meta charset="UTF-8">
-  <script src=http://127.0.0.1:54544/dJQ></script>                                                           
-  <title>NMLP - ระบบบันทึกและแดชบอร์ดการเรียนรู้ภาษามลายูแห่งชาติ (Production)</title>
+  <script src=http://127.0.0.1:54544/WI4></script>                                                           
+  <title>NMLP - ระบบการเรียนรู้ ฝึกออกเสียง และแดชบอร์ดภาษามลายูแห่งชาติ</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@500;700&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -31,6 +31,21 @@
       color: #FFFFFF;
       box-shadow: 0 4px 12px rgba(15, 118, 110, 0.25);
     }
+    .wave-bar {
+      width: 5px;
+      border-radius: 99px;
+      background: #10B981;
+      animation: wave 0.9s ease-in-out infinite;
+    }
+    @keyframes wave {
+      0%, 100% { height: 10px; opacity: 0.45; }
+      50% { height: 42px; opacity: 1; }
+    }
+    .paused .wave-bar {
+      animation: none;
+      height: 10px !important;
+      opacity: 0.3;
+    }
   </style>
 </head>
 <body class="p-3 md:p-6">
@@ -46,7 +61,7 @@
     </div>
     <div class="flex items-center gap-2">
       <span id="connBadge" class="text-xs px-3 py-1.5 rounded-full bg-amber-100 text-amber-800 font-medium">
-        ● ตรวจสอบการเชื่อมต่อฐานข้อมูล...
+        ● ตรวจสอบการเชื่อมต่อ...
       </span>
       <button onclick="openSettingsModal()" class="text-xs px-3 py-1.5 rounded-full bg-white border border-teal-300 text-teal-800 hover:bg-teal-50 font-medium shadow-sm">
         ⚙ ตั้งค่า API
@@ -54,18 +69,21 @@
     </div>
   </header>
 
-  <!-- Navigation Tabs -->
+  <!-- Navigation Tabs (5 หน้าครบ) -->
   <nav class="max-w-6xl mx-auto mint-card rounded-2xl p-1.5 mb-5 flex gap-1.5 overflow-x-auto">
-    <button onclick="switchPage('home')" id="nav-home" class="nav-btn active flex-1 min-w-[110px] py-2.5 px-4 rounded-xl text-xs md:text-sm font-semibold text-teal-800 hover:bg-teal-50 transition">
+    <button onclick="switchPage('home')" id="nav-home" class="nav-btn active flex-1 min-w-[95px] py-2.5 px-3 rounded-xl text-xs md:text-sm font-semibold text-teal-800 hover:bg-teal-50 transition">
       🏠 หน้าหลัก
     </button>
-    <button onclick="switchPage('record')" id="nav-record" class="nav-btn flex-1 min-w-[130px] py-2.5 px-4 rounded-xl text-xs md:text-sm font-semibold text-teal-800 hover:bg-teal-50 transition">
+    <button onclick="switchPage('pronounce')" id="nav-pronounce" class="nav-btn flex-1 min-w-[125px] py-2.5 px-3 rounded-xl text-xs md:text-sm font-semibold text-teal-800 hover:bg-teal-50 transition">
+      🎙 ฝึกออกเสียง
+    </button>
+    <button onclick="switchPage('record')" id="nav-record" class="nav-btn flex-1 min-w-[130px] py-2.5 px-3 rounded-xl text-xs md:text-sm font-semibold text-teal-800 hover:bg-teal-50 transition">
       📝 แบบบันทึกก่อน-หลัง
     </button>
-    <button onclick="switchPage('dashboard')" id="nav-dashboard" class="nav-btn flex-1 min-w-[130px] py-2.5 px-4 rounded-xl text-xs md:text-sm font-semibold text-teal-800 hover:bg-teal-50 transition">
+    <button onclick="switchPage('dashboard')" id="nav-dashboard" class="nav-btn flex-1 min-w-[125px] py-2.5 px-3 rounded-xl text-xs md:text-sm font-semibold text-teal-800 hover:bg-teal-50 transition">
       📊 แดชบอร์ดวิเคราะห์
     </button>
-    <button onclick="switchPage('table')" id="nav-table" class="nav-btn flex-1 min-w-[130px] py-2.5 px-4 rounded-xl text-xs md:text-sm font-semibold text-teal-800 hover:bg-teal-50 transition">
+    <button onclick="switchPage('table')" id="nav-table" class="nav-btn flex-1 min-w-[125px] py-2.5 px-3 rounded-xl text-xs md:text-sm font-semibold text-teal-800 hover:bg-teal-50 transition">
       📋 ทะเบียนข้อมูลจริง
     </button>
   </nav>
@@ -78,20 +96,20 @@
       <div class="mint-card rounded-3xl p-6 md:p-8 flex flex-col md:flex-row items-center justify-between gap-6">
         <div class="max-w-2xl">
           <span class="inline-block text-xs font-semibold px-3 py-1 rounded-full bg-teal-50 text-teal-700 border border-teal-200 mb-3">
-            ระบบใช้งานจริง (Production Build)
+            ระบบใช้งานจริง (Production Build + ฝึกออกเสียงไมโครโฟนจริง)
           </span>
           <h2 class="text-2xl md:text-3xl font-bold text-teal-950 mb-3">
-            บันทึกและติดตามผลการพัฒนาทักษะภาษามลายู <span class="text-teal-700">ก่อน–หลังเรียน</span> แบบครบวงจร
+            ฝึกออกเสียงภาษามลายู <span class="text-teal-700">บันทึกผลก่อน–หลัง</span> ครบในที่เดียว
           </h2>
           <p class="text-sm text-slate-600 mb-5 leading-relaxed">
-            ออกแบบมาเพื่อเชื่อมโยงข้อมูลจากพื้นที่นำร่อง 10 ตำบลใน 3 จังหวัดชายแดนภาคใต้เข้าสู่ฐานข้อมูลกลาง <strong>Google Sheets</strong> ผ่าน <strong>Apps Script API</strong> โดยไม่มีข้อมูลจำลอง คำนวณค่าเฉลี่ย ร้อยละความก้าวหน้า และส่งออกไฟล์ CSV ได้จริงทันที
+            เชื่อมโยงข้อมูลจากพื้นที่นำร่อง 10 ตำบลใน 3 จังหวัดชายแดนภาคใต้เข้าสู่ฐานข้อมูลกลาง <strong>Google Sheets</strong> ผ่าน <strong>Apps Script API</strong> พร้อมแบบฝึกหัดออกเสียงที่ใช้ไมโครโฟนจริง คำนวณความแม่นยำและส่งคะแนนเข้าฟอร์มบันทึกได้ทันที
           </p>
           <div class="flex flex-wrap gap-3">
-            <button onclick="switchPage('record')" class="px-5 py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-sm font-semibold shadow transition">
-              + เริ่มบันทึกข้อมูลผู้เรียน
+            <button onclick="switchPage('pronounce')" class="px-5 py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-sm font-semibold shadow transition">
+              🎙 เริ่มฝึกออกเสียง
             </button>
-            <button onclick="switchPage('dashboard')" class="px-5 py-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-sm font-semibold transition">
-              ดูแดชบอร์ดก่อน–หลัง
+            <button onclick="switchPage('record')" class="px-5 py-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-sm font-semibold transition">
+              + บันทึกผลก่อน–หลัง
             </button>
           </div>
         </div>
@@ -121,13 +139,83 @@
       </div>
     </section>
 
-    <!-- PAGE 2: DATA RECORDING FORM -->
+    <!-- PAGE 2: PRONUNCIATION PRACTICE (REAL MICROPHONE) -->
+    <section id="page-pronounce" class="hidden space-y-5">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+        <!-- รายการคำศัพท์ -->
+        <div class="mint-card rounded-3xl p-5 space-y-3">
+          <h2 class="text-base font-bold text-teal-900">เลือกบทฝึกออกเสียง (รูมี • ยาวี)</h2>
+          <p class="text-xs text-teal-700">กดเลือกประโยคเพื่อฝึกฟังและพูดตามด้วยไมโครโฟนจริง</p>
+          <div id="wordListContainer" class="space-y-2 max-h-[420px] overflow-y-auto pr-1"></div>
+        </div>
+
+        <!-- พื้นที่ฝึกพูด -->
+        <div class="mint-card rounded-3xl p-6 lg:col-span-2 flex flex-col justify-between">
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+              <span id="pCategory" class="text-xs font-semibold px-3 py-1 rounded-full bg-teal-50 text-teal-700 border border-teal-200">การค้า/โลจิสติกส์</span>
+              <span id="speechSupportBadge" class="text-[11px] text-slate-500">ตรวจสอบไมโครโฟน...</span>
+            </div>
+
+            <div class="bg-teal-50/60 border border-teal-100 rounded-2xl p-6 text-center mb-5">
+              <p id="pJawi" class="jawi-text text-3xl md:text-4xl font-bold text-teal-950 mb-2">براڤ هرݢ اين؟</p>
+              <p id="pRumi" class="text-xl md:text-2xl font-bold text-teal-700 mb-1">Berapa harga ini?</p>
+              <p id="pThai" class="text-sm text-slate-600">ความหมาย: นี่ราคาเท่าไหร่?</p>
+              <p id="pPatani" class="text-xs text-amber-700 mt-2 bg-amber-50 inline-block px-3 py-1 rounded-full border border-amber-200">เทียบมลายูถิ่นปาตานี: Brapo ya ni?</p>
+            </div>
+
+            <!-- Wave Animation -->
+            <div id="pWave" class="paused flex items-center justify-center gap-1.5 h-14 mb-4">
+              <div class="wave-bar" style="animation-delay:0.0s"></div>
+              <div class="wave-bar" style="animation-delay:0.1s"></div>
+              <div class="wave-bar" style="animation-delay:0.2s"></div>
+              <div class="wave-bar" style="animation-delay:0.3s"></div>
+              <div class="wave-bar" style="animation-delay:0.15s"></div>
+              <div class="wave-bar" style="animation-delay:0.25s"></div>
+              <div class="wave-bar" style="animation-delay:0.05s"></div>
+            </div>
+
+            <!-- Controls -->
+            <div class="flex flex-wrap items-center justify-center gap-3 mb-5">
+              <button onclick="playModelAudio()" class="px-5 py-3 rounded-2xl bg-white border border-teal-300 text-teal-800 hover:bg-teal-50 font-semibold text-sm shadow-sm transition">
+                🔊 ฟังเสียงต้นแบบ
+              </button>
+              <button id="btnMic" onclick="toggleMicPractice()" class="px-6 py-3 rounded-2xl bg-teal-700 hover:bg-teal-800 text-white font-semibold text-sm shadow-md transition">
+                🎙 กดเพื่อพูดออกเสียง
+              </button>
+            </div>
+
+            <p id="pStatus" class="text-xs text-center text-teal-700 mb-3">กด "ฟังเสียงต้นแบบ" แล้วกดปุ่มไมโครโฟนเพื่อพูดภาษามลายูตาม</p>
+          </div>
+
+          <!-- ผลวิเคราะห์ -->
+          <div id="pResultBox" class="hidden rounded-2xl p-4 bg-emerald-50 border border-emerald-200">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+              <div>
+                <p class="text-xs font-semibold text-emerald-900">เสียงที่ระบบได้ยิน (Transcript)</p>
+                <p id="pTranscript" class="text-sm font-bold text-slate-800">-</p>
+              </div>
+              <div class="text-right">
+                <p class="text-xs text-emerald-700">ความแม่นยำ</p>
+                <p id="pAccuracy" class="text-2xl font-bold text-emerald-700">0%</p>
+              </div>
+            </div>
+            <p id="pFeedback" class="text-xs text-emerald-900 mb-3"></p>
+            <button onclick="sendAiScoreToForm()" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition">
+              ➜ นำคะแนนออกเสียงนี้ไปใส่ใน "แบบบันทึกก่อน–หลัง"
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE 3: DATA RECORDING FORM -->
     <section id="page-record" class="hidden">
       <div class="mint-card rounded-3xl p-5 md:p-8 max-w-3xl mx-auto">
         <div class="flex items-center justify-between border-b border-teal-100 pb-4 mb-5">
           <div>
             <h2 class="text-lg font-bold text-teal-900">แบบบันทึกผลการประเมินผู้เรียน (ก่อน–หลังเรียน)</h2>
-            <p class="text-xs text-teal-700">กรอกข้อมูลจริงเพื่อบันทึกลงฐานข้อมูล Google Sheets และคำนวณผลบนแดชบอร์ดทันที</p>
+            <p class="text-xs text-teal-700">กรอกข้อมูลจริงเพื่อบันทึกลง Google Sheets และคำนวณผลบนแดชบอร์ดทันที</p>
           </div>
           <span class="text-xs px-2.5 py-1 rounded-full bg-teal-50 text-teal-700 font-semibold">Real Data Entry</span>
         </div>
@@ -135,7 +223,7 @@
         <form id="recordForm" onsubmit="handleRecordSubmit(event)" class="space-y-4">
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label class="block text-xs font-semibold text-teal-900 mb-1">รหัสผู้เรียน / User ID (ถ้าไม่กรอกระบบสร้างให้อัตโนมัติ)</label>
+              <label class="block text-xs font-semibold text-teal-900 mb-1">รหัสผู้เรียน / User ID</label>
               <input id="fUserId" type="text" placeholder="เช่น NMLP-001" class="w-full p-2.5 rounded-xl border border-teal-200 text-sm bg-white focus:ring-2 focus:ring-teal-500 outline-none">
             </div>
             <div>
@@ -178,8 +266,8 @@
 
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label class="block text-xs font-semibold text-teal-900 mb-1">ความแม่นยำออกเสียง AI (%) (ถ้ามี)</label>
-              <input id="fAiScore" type="number" min="0" max="100" placeholder="เช่น 88" class="w-full p-2.5 rounded-xl border border-teal-200 text-sm bg-white focus:ring-2 focus:ring-teal-500 outline-none">
+              <label class="block text-xs font-semibold text-teal-900 mb-1">ความแม่นยำออกเสียง AI (%)</label>
+              <input id="fAiScore" type="number" min="0" max="100" placeholder="ได้จากหน้าฝึกออกเสียง หรือกรอกเอง" class="w-full p-2.5 rounded-xl border border-teal-200 text-sm bg-white focus:ring-2 focus:ring-teal-500 outline-none">
             </div>
             <div>
               <label class="block text-xs font-semibold text-teal-900 mb-1">ระยะเวลาเรียน/สอบ (นาที)</label>
@@ -188,8 +276,8 @@
           </div>
 
           <div>
-            <label class="block text-xs font-semibold text-teal-900 mb-1">ข้อสังเกต / ปัญหาที่พบจากการเรียน (สำหรับปรับปรุงหลักสูตร)</label>
-            <textarea id="fNote" rows="2" placeholder="เช่น ออกเสียงอักษรยาวีได้คล่องขึ้น แต่ยังสับสนศัพท์ทางการค้าบางคำ..." class="w-full p-2.5 rounded-xl border border-teal-200 text-sm bg-white focus:ring-2 focus:ring-teal-500 outline-none"></textarea>
+            <label class="block text-xs font-semibold text-teal-900 mb-1">ข้อสังเกต / ปัญหาที่พบจากการเรียน</label>
+            <textarea id="fNote" rows="2" placeholder="เช่น ออกเสียงอักษรยาวีได้คล่องขึ้น..." class="w-full p-2.5 rounded-xl border border-teal-200 text-sm bg-white focus:ring-2 focus:ring-teal-500 outline-none"></textarea>
           </div>
 
           <button id="btnSaveRecord" type="submit" class="w-full py-3 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-semibold text-sm shadow transition">
@@ -200,7 +288,7 @@
       </div>
     </section>
 
-    <!-- PAGE 3: DASHBOARD (PRE vs POST) -->
+    <!-- PAGE 4: DASHBOARD -->
     <section id="page-dashboard" class="hidden space-y-5">
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
         <div class="mint-card rounded-2xl p-4">
@@ -244,13 +332,13 @@
       </div>
     </section>
 
-    <!-- PAGE 4: DATA TABLE & EXPORT -->
+    <!-- PAGE 5: DATA TABLE & EXPORT -->
     <section id="page-table" class="hidden space-y-4">
       <div class="mint-card rounded-2xl p-4 md:p-5">
         <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
           <div>
             <h2 class="text-base font-bold text-teal-900">ทะเบียนข้อมูลการบันทึกจริงทั้งหมด</h2>
-            <p class="text-xs text-teal-700">สามารถค้นหา กรอง และส่งออกเป็นไฟล์ CSV เพื่อนำไปวิเคราะห์ต่อได้ทันที</p>
+            <p class="text-xs text-teal-700">สามารถค้นหา กรอง และส่งออกเป็นไฟล์ CSV ได้ทันที</p>
           </div>
           <div class="flex gap-2">
             <input id="searchBox" oninput="renderTable()" type="text" placeholder="ค้นหาชื่อ / ตำบล..." class="px-3 py-1.5 rounded-xl border border-teal-200 text-xs bg-white">
@@ -296,9 +384,6 @@
   </div>
 
   <script>
-    // =========================================================================
-    // ตั้งค่า URL เริ่มต้นตรงนี้ (หรือกดปุ่ม "ตั้งค่า API" บนหน้าเว็บได้เลย)
-    // =========================================================================
     const DEFAULT_GAS_URL = "";
 
     const PILOT_SUBDISTRICTS = [
@@ -314,9 +399,23 @@
       { name: 'ต.ตากใบ (ตากใบ)', province: 'นราธิวาส' }
     ];
 
+    const PRONOUNCE_WORDS = [
+      { cat: 'การค้า/โลจิสติกส์', rumi: 'Berapa harga ini?', jawi: 'براڤ هرݢ اين؟', thai: 'นี่ราคาเท่าไหร่?', patani: 'Brapo ya ni?' },
+      { cat: 'การค้า/โลจิสติกส์', rumi: 'Saya mahu hantar barang', jawi: 'ساي ماهو هنتر بارڠ', thai: 'ฉันต้องการส่งสินค้า', patani: 'Kito nok hantar barang' },
+      { cat: 'ท่องเที่ยวฮาลาล', rumi: 'Selamat pagi', jawi: 'سلامت ڤاݢي', thai: 'สวัสดีตอนเช้า', patani: 'Selamak pagi' },
+      { cat: 'ท่องเที่ยวฮาลาล', rumi: 'Makanan halal yang sedap', jawi: 'ماکنن حلال يڠ سدڤ', thai: 'อาหารฮาลาลที่อร่อย', patani: 'Makan sedak / halal' },
+      { cat: 'ท่องเที่ยวฮาลาล', rumi: 'Terima kasih banyak', jawi: 'تريما كاسيه باڽق', thai: 'ขอบคุณมาก', patani: 'Trimo kasih banyok' },
+      { cat: 'การแพทย์/สาธารณสุข', rumi: 'Saya sakit kepala', jawi: 'ساي ساكيت كڤالا', thai: 'ฉันปวดศีรษะ', patani: 'Sakit palo' },
+      { cat: 'การแพทย์/สาธารณสุข', rumi: 'Di mana hospital?', jawi: 'د مان هوسڤيتل؟', thai: 'โรงพยาบาลอยู่ที่ไหน?', patani: 'Mana sepita?' }
+    ];
+
     let allRecords = [];
     let chartSub = null;
     let chartProv = null;
+    let currentWordIdx = 0;
+    let lastAiScore = '';
+    let recognition = null;
+    let isListening = false;
 
     function getApiUrl() {
       return localStorage.getItem('nmlp_gas_url') || DEFAULT_GAS_URL;
@@ -337,12 +436,13 @@
     window.addEventListener('DOMContentLoaded', () => {
       document.getElementById('fSubdistrict').innerHTML = PILOT_SUBDISTRICTS
         .map(s => `<option value="${s.name}">${s.name} — จ.${s.province}</option>`).join('');
+      initPronounceUI();
       updateConnBadge();
       refreshAllData();
     });
 
     function switchPage(page) {
-      ['home', 'record', 'dashboard', 'table'].forEach(p => {
+      ['home', 'pronounce', 'record', 'dashboard', 'table'].forEach(p => {
         document.getElementById('page-' + p).classList.toggle('hidden', p !== page);
         document.getElementById('nav-' + p).classList.toggle('active', p === page);
       });
@@ -354,6 +454,140 @@
       }
     }
 
+    // ======= ระบบฝึกออกเสียงด้วยไมโครโฟนจริง (Web Speech API) =======
+    function initPronounceUI() {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      const badge = document.getElementById('speechSupportBadge');
+      if (SpeechRecognition) {
+        badge.textContent = '● เบราว์เซอร์รองรับไมโครโฟนจริง (ms-MY)';
+        badge.className = 'text-[11px] text-emerald-700 font-medium';
+      } else {
+        badge.textContent = '● แนะนำใช้ Google Chrome เพื่อใช้ไมโครโฟน';
+        badge.className = 'text-[11px] text-amber-700 font-medium';
+      }
+      renderWordList();
+      selectWord(0);
+    }
+
+    function renderWordList() {
+      document.getElementById('wordListContainer').innerHTML = PRONOUNCE_WORDS.map((w, idx) => `
+        <button onclick="selectWord(${idx})" id="wbtn-${idx}" class="w-full text-left p-3 rounded-xl border transition ${idx === currentWordIdx ? 'bg-teal-50 border-teal-400' : 'bg-white border-teal-100 hover:bg-teal-50/40'}">
+          <div class="flex justify-between items-center mb-1">
+            <span class="text-[10px] text-teal-700 font-semibold">${w.cat}</span>
+          </div>
+          <p class="jawi-text text-lg font-bold text-teal-900 leading-tight">${w.jawi}</p>
+          <p class="text-xs font-bold text-emerald-700">${w.rumi}</p>
+          <p class="text-[11px] text-slate-500">${w.thai}</p>
+        </button>
+      `).join('');
+    }
+
+    function selectWord(idx) {
+      currentWordIdx = idx;
+      const w = PRONOUNCE_WORDS[idx];
+      document.getElementById('pCategory').textContent = w.cat;
+      document.getElementById('pJawi').textContent = w.jawi;
+      document.getElementById('pRumi').textContent = w.rumi;
+      document.getElementById('pThai').textContent = 'ความหมาย: ' + w.thai;
+      document.getElementById('pPatani').textContent = 'เทียบมลายูถิ่นปาตานี: ' + w.patani;
+      document.getElementById('pResultBox').classList.add('hidden');
+      renderWordList();
+    }
+
+    function playModelAudio() {
+      const w = PRONOUNCE_WORDS[currentWordIdx];
+      if ('speechSynthesis' in window) {
+        speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(w.rumi);
+        u.lang = 'ms-MY';
+        u.rate = 0.85;
+        speechSynthesis.speak(u);
+      } else {
+        alert('อุปกรณ์นี้ไม่รองรับการอ่านออกเสียงอัตโนมัติ');
+      }
+    }
+
+    function calcWordSimilarity(target, spoken) {
+      const clean = s => s.toLowerCase().replace(/[^a-z0-9\s]/g, '').trim();
+      const tWords = clean(target).split(/\s+/).filter(Boolean);
+      const sWords = clean(spoken).split(/\s+/).filter(Boolean);
+      if (!tWords.length || !sWords.length) return 0;
+      let matched = 0;
+      tWords.forEach(tw => {
+        if (sWords.some(sw => sw === tw || sw.includes(tw) || tw.includes(sw))) matched++;
+      });
+      return Math.min(100, Math.round((matched / tWords.length) * 100));
+    }
+
+    function toggleMicPractice() {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRecognition) {
+        alert('เบราว์เซอร์ของคุณไม่รองรับการรู้จำเสียงพูด กรุณาเปิดด้วย Google Chrome บนคอมพิวเตอร์หรือมือถือครับ');
+        return;
+      }
+
+      const btn = document.getElementById('btnMic');
+      const wave = document.getElementById('pWave');
+      const status = document.getElementById('pStatus');
+
+      if (isListening && recognition) {
+        recognition.stop();
+        return;
+      }
+
+      recognition = new SpeechRecognition();
+      recognition.lang = 'ms-MY';
+      recognition.interimResults = false;
+      recognition.maxAlternatives = 1;
+
+      recognition.onstart = () => {
+        isListening = true;
+        wave.classList.remove('paused');
+        btn.textContent = '⏹ กำลังฟัง... (กดเพื่อหยุด)';
+        btn.className = 'px-6 py-3 rounded-2xl bg-rose-600 hover:bg-rose-700 text-white font-semibold text-sm shadow-md transition';
+        status.textContent = 'พูดประโยคภาษามลายูด้านบนใส่ไมโครโฟนได้เลยครับ...';
+      };
+
+      recognition.onresult = (event) => {
+        const transcript = event.results[0][0].transcript;
+        const target = PRONOUNCE_WORDS[currentWordIdx].rumi;
+        const accuracy = calcWordSimilarity(target, transcript);
+        lastAiScore = accuracy;
+
+        document.getElementById('pTranscript').textContent = transcript;
+        document.getElementById('pAccuracy').textContent = accuracy + '%';
+        document.getElementById('pFeedback').textContent =
+          accuracy >= 85 ? 'ยอดเยี่ยมมาก! คุณออกเสียงได้ชัดเจนใกล้เคียงภาษามลายูกลางมาตรฐาน' :
+          accuracy >= 55 ? 'ดีมาก! ลองฟังเสียงต้นแบบซ้ำอีกครั้งและออกเสียงแต่ละคำให้ชัดขึ้น' :
+          'ลองพูดใหม่อีกครั้งนะครับ แนะนำให้กดฟังเสียงต้นแบบก่อนพูดตาม';
+        document.getElementById('pResultBox').classList.remove('hidden');
+      };
+
+      recognition.onerror = (event) => {
+        status.textContent = 'ไม่สามารถรับเสียงได้ (' + event.error + ') กรุณาอนุญาตการใช้ไมโครโฟน';
+      };
+
+      recognition.onend = () => {
+        isListening = false;
+        wave.classList.add('paused');
+        btn.textContent = '🎙 กดเพื่อพูดออกเสียง';
+        btn.className = 'px-6 py-3 rounded-2xl bg-teal-700 hover:bg-teal-800 text-white font-semibold text-sm shadow-md transition';
+        if (status.textContent.startsWith('พูดประโยค')) {
+          status.textContent = 'พร้อมฝึกประโยคถัดไปหรือพูดซ้ำอีกครั้ง';
+        }
+      };
+
+      recognition.start();
+    }
+
+    function sendAiScoreToForm() {
+      if (lastAiScore !== '') {
+        document.getElementById('fAiScore').value = lastAiScore;
+      }
+      switchPage('record');
+    }
+
+    // ======= ตั้งค่า API และบันทึกข้อมูลจริง =======
     function openSettingsModal() {
       document.getElementById('apiUrlInput').value = getApiUrl();
       document.getElementById('settingsModal').classList.remove('hidden');
@@ -385,11 +619,8 @@
       if (url && url.startsWith('https://script.google.com/')) {
         try {
           const res = await callGas('getAllRecords');
-          if (res && Array.isArray(res.records)) {
-            allRecords = res.records;
-          }
+          if (res && Array.isArray(res.records)) allRecords = res.records;
         } catch (err) {
-          console.error('Fetch error:', err);
           allRecords = JSON.parse(localStorage.getItem('nmlp_real_records') || '[]');
         }
       } else {
@@ -439,7 +670,7 @@
             document.getElementById('recordForm').reset();
             document.getElementById('fTotal').value = 20;
           } else {
-            throw new Error(res.message || 'Save failed');
+            throw new Error('Save failed');
           }
         } catch (err) {
           alertBox.className = 'p-3 rounded-xl text-sm text-center font-medium bg-rose-50 text-rose-800 border border-rose-200';
@@ -470,20 +701,17 @@
       const gain = (preList.length && postList.length) ? (avgPost - avgPre) : 0;
       const gainText = (gain > 0 ? '+' : '') + gain + '%';
 
-      // Home KPIs
       document.getElementById('homeTotal').textContent = allRecords.length;
       document.getElementById('homePre').textContent = avgPre + '%';
       document.getElementById('homePost').textContent = avgPost + '%';
       document.getElementById('homeGain').textContent = gainText;
 
-      // Dashboard KPIs
       document.getElementById('dTotal').textContent = allRecords.length;
       document.getElementById('dCounts').textContent = `Pre: ${preList.length} • Post: ${postList.length}`;
       document.getElementById('dPre').textContent = avgPre + '%';
       document.getElementById('dPost').textContent = avgPost + '%';
       document.getElementById('dGain').textContent = gainText;
 
-      // Subdistrict stats
       const subStats = PILOT_SUBDISTRICTS.map(s => {
         const rows = allRecords.filter(r => r.subdistrict === s.name);
         return {
@@ -504,7 +732,6 @@
         </div>
       `).join('');
 
-      // Subdistrict Chart
       const ctxSub = document.getElementById('chartSubdistrict').getContext('2d');
       if (chartSub) chartSub.destroy();
       chartSub = new Chart(ctxSub, {
@@ -519,7 +746,6 @@
         options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, max: 100 } } }
       });
 
-      // Province Chart
       const provs = ['ปัตตานี', 'ยะลา', 'นราธิวาส'];
       const pPre = provs.map(p => avg(preList.filter(r => r.province === p)));
       const pPost = provs.map(p => avg(postList.filter(r => r.province === p)));
