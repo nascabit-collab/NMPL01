@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">                                                    
+  <title>NMLP - ระบบบันทึกและแดชบอร์ดการเรียนรู้ภาษามลายูแห่งชาติ (Production)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@500;700&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src=http://127.0.0.1:54546/E1U></script>   
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    body {
+      font-family: 'Noto Sans Thai', sans-serif;
+      background: linear-gradient(135deg, #E6F7F2 0%, #F4FBF9 55%, #E0F2FE 100%);
+      color: #0F2922;
+      min-height: 100vh;
+    }
+    .jawi-text {
+      font-family: 'Noto Sans Arabic', serif;
+      direction: rtl;
+      unicode-bidi: isolate;
+    }
+    .mint-card {
+      background: rgba(255, 255, 255, 0.96);
+      border: 1px solid #C6EAE0;
+      box-shadow: 0 8px 24px rgba(15, 118, 110, 0.06);
+    }
+    .nav-btn.active {
+      background: #0F766E;
+      color: #FFFFFF;
+      box-shadow: 0 4px 12px rgba(15, 118, 110, 0.25);
+    }
+  </style>
+</head>
+<body class="p-3 md:p-6">
+
+  <!-- Header -->
+  <header class="max-w-6xl mx-auto mb-5 flex flex-wrap items-center justify-between gap-3">
+    <div class="flex items-center gap-3">
+      <div class="w-11 h-11 rounded-2xl bg-teal-700 text-white font-bold text-lg flex items-center justify-center shadow">NM</div>
+      <div>
+        <h1 class="text-lg md:text-xl font-bold text-teal-900 leading-tight">NMLP — ระบบสารสนเทศการเรียนรู้ภาษามลายูแห่งชาติ</h1>
+        <p class="text-xs text-teal-700">โครงการนำร่อง 10 ตำบล • 3 จังหวัดชายแดนภาคใต้ (ปัตตานี ยะลา นราธิวาส)</p>
+      </div>
+    </div>
+    <div class="flex items-center gap-2">
+      <span id="connBadge" class="text-xs px-3 py-1.5 rounded-full bg-amber-100 text-amber-800 font-medium">
+        ● ตรวจสอบการเชื่อมต่อฐานข้อมูล...
+      </span>
+      <button onclick="openSettingsModal()" class="text-xs px-3 py-1.5 rounded-full bg-white border border-teal-300 text-teal-800 hover:bg-teal-50 font-medium shadow-sm">
+        ⚙ ตั้งค่า API
+      </button>
+    </div>
+  </header>
+
+  <!-- Navigation Tabs -->
+  <nav class="max-w-6xl mx-auto mint-card rounded-2xl p-1.5 mb-5 flex gap-1.5 overflow-x-auto">
+    <button onclick="switchPage('home')" id="nav-home" class="nav-btn active flex-1 min-w-[110px] py-2.5 px-4 rounded-xl text-xs md:text-sm font-semibold text-teal-800 hover:bg-teal-50 transition">
+      🏠 หน้าหลัก
+    </button>
+    <button onclick="switchPage('record')" id="nav-record" class="nav-btn flex-1 min-w-[130px] py-2.5 px-4 rounded-xl text-xs md:text-sm font-semibold text-teal-800 hover:bg-teal-50 transition">
+      📝 แบบบันทึกก่อน-หลัง
+    </button>
+    <button onclick="switchPage('dashboard')" id="nav-dashboard" class="nav-btn flex-1 min-w-[130px] py-2.5 px-4 rounded-xl text-xs md:text-sm font-semibold text-teal-800 hover:bg-teal-50 transition">
+      📊 แดชบอร์ดวิเคราะห์
+    </button>
+    <button onclick="switchPage('table')" id="nav-table" class="nav-btn flex-1 min-w-[130px] py-2.5 px-4 rounded-xl text-xs md:text-sm font-semibold text-teal-800 hover:bg-teal-50 transition">
+      📋 ทะเบียนข้อมูลจริง
+    </button>
+  </nav>
+
+  <!-- Main Content -->
+  <main class="max-w-6xl mx-auto">
+
+    <!-- PAGE 1: HOME -->
+    <section id="page-home" class="space-y-5">
+      <div class="mint-card rounded-3xl p-6 md:p-8 flex flex-col md:flex-row items-center justify-between gap-6">
+        <div class="max-w-2xl">
+          <span class="inline-block text-xs font-semibold px-3 py-1 rounded-full bg-teal-50 text-teal-700 border border-teal-200 mb-3">
+            ระบบใช้งานจริง (Production Build)
+          </span>
+          <h2 class="text-2xl md:text-3xl font-bold text-teal-950 mb-3">
+            บันทึกและติดตามผลการพัฒนาทักษะภาษามลายู <span class="text-teal-700">ก่อน–หลังเรียน</span> แบบครบวงจร
+          </h2>
+          <p class="text-sm text-slate-600 mb-5 leading-relaxed">
+            ออกแบบมาเพื่อเชื่อมโยงข้อมูลจากพื้นที่นำร่อง 10 ตำบลใน 3 จังหวัดชายแดนภาคใต้เข้าสู่ฐานข้อมูลกลาง <strong>Google Sheets</strong> ผ่าน <strong>Apps Script API</strong> โดยไม่มีข้อมูลจำลอง คำนวณค่าเฉลี่ย ร้อยละความก้าวหน้า และส่งออกไฟล์ CSV ได้จริงทันที
+          </p>
+          <div class="flex flex-wrap gap-3">
+            <button onclick="switchPage('record')" class="px-5 py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-sm font-semibold shadow transition">
+              + เริ่มบันทึกข้อมูลผู้เรียน
+            </button>
+            <button onclick="switchPage('dashboard')" class="px-5 py-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-sm font-semibold transition">
+              ดูแดชบอร์ดก่อน–หลัง
+            </button>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3 w-full md:w-80 shrink-0">
+          <div class="bg-teal-50/80 border border-teal-100 rounded-2xl p-4 text-center">
+            <p class="text-xs text-teal-700">ผู้บันทึกทั้งหมด</p>
+            <p id="homeTotal" class="text-2xl font-bold text-teal-900 mt-1">0</p>
+          </div>
+          <div class="bg-emerald-50/80 border border-emerald-100 rounded-2xl p-4 text-center">
+            <p class="text-xs text-emerald-700">ความก้าวหน้าเฉลี่ย</p>
+            <p id="homeGain" class="text-2xl font-bold text-emerald-800 mt-1">0%</p>
+          </div>
+          <div class="bg-white border border-teal-100 rounded-2xl p-4 text-center">
+            <p class="text-xs text-slate-600">Pre-test เฉลี่ย</p>
+            <p id="homePre" class="text-xl font-bold text-slate-800 mt-1">0%</p>
+          </div>
+          <div class="bg-white border border-teal-100 rounded-2xl p-4 text-center">
+            <p class="text-xs text-slate-600">Post-test เฉลี่ย</p>
+            <p id="homePost" class="text-xl font-bold text-teal-700 mt-1">0%</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="mint-card rounded-2xl p-5">
+        <h3 class="text-sm font-bold text-teal-900 mb-3">10 ตำบลนำร่อง (ปัตตานี 4 • ยะลา 3 • นราธิวาส 3)</h3>
+        <div id="homeSubdistrictList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5 text-xs"></div>
+      </div>
+    </section>
+
+    <!-- PAGE 2: DATA RECORDING FORM -->
+    <section id="page-record" class="hidden">
+      <div class="mint-card rounded-3xl p-5 md:p-8 max-w-3xl mx-auto">
+        <div class="flex items-center justify-between border-b border-teal-100 pb-4 mb-5">
+          <div>
+            <h2 class="text-lg font-bold text-teal-900">แบบบันทึกผลการประเมินผู้เรียน (ก่อน–หลังเรียน)</h2>
+            <p class="text-xs text-teal-700">กรอกข้อมูลจริงเพื่อบันทึกลงฐานข้อมูล Google Sheets และคำนวณผลบนแดชบอร์ดทันที</p>
+          </div>
+          <span class="text-xs px-2.5 py-1 rounded-full bg-teal-50 text-teal-700 font-semibold">Real Data Entry</span>
+        </div>
+
+        <form id="recordForm" onsubmit="handleRecordSubmit(event)" class="space-y-4">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-semibold text-teal-900 mb-1">รหัสผู้เรียน / User ID (ถ้าไม่กรอกระบบสร้างให้อัตโนมัติ)</label>
+              <input id="fUserId" type="text" placeholder="เช่น NMLP-001" class="w-full p-2.5 rounded-xl border border-teal-200 text-sm bg-white focus:ring-2 focus:ring-teal-500 outline-none">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-teal-900 mb-1">ชื่อ-นามสกุล <span class="text-rose-500">*</span></label>
+              <input id="fFullName" type="text" required placeholder="ระบุชื่อ-นามสกุลจริง" class="w-full p-2.5 rounded-xl border border-teal-200 text-sm bg-white focus:ring-2 focus:ring-teal-500 outline-none">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-teal-900 mb-1">ตำบลนำร่อง <span class="text-rose-500">*</span></label>
+              <select id="fSubdistrict" required class="w-full p-2.5 rounded-xl border border-teal-200 text-sm bg-white focus:ring-2 focus:ring-teal-500 outline-none"></select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-teal-900 mb-1">กลุ่มอาชีพ / เป้าหมาย <span class="text-rose-500">*</span></label>
+              <select id="fGroup" required class="w-full p-2.5 rounded-xl border border-teal-200 text-sm bg-white focus:ring-2 focus:ring-teal-500 outline-none">
+                <option value="การค้า/โลจิสติกส์">การค้า / โลจิสติกส์ชายแดน</option>
+                <option value="ท่องเที่ยวฮาลาล">ท่องเที่ยว / บริการฮาลาล</option>
+                <option value="การแพทย์/สาธารณสุข">การแพทย์ / สาธารณสุข</option>
+                <option value="นักเรียน/นักศึกษา">นักเรียน / นักศึกษา</option>
+                <option value="ประชาชนทั่วไป">ประชาชนทั่วไป</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 bg-teal-50/60 p-4 rounded-2xl border border-teal-100">
+            <div>
+              <label class="block text-xs font-semibold text-teal-900 mb-1">ประเภทการบันทึก <span class="text-rose-500">*</span></label>
+              <select id="fTestType" required class="w-full p-2.5 rounded-xl border border-teal-200 text-sm bg-white focus:ring-2 focus:ring-teal-500 outline-none">
+                <option value="Pre-test">Pre-test (ก่อนเรียน)</option>
+                <option value="Post-test">Post-test (หลังเรียน)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-teal-900 mb-1">คะแนนที่ได้ <span class="text-rose-500">*</span></label>
+              <input id="fScore" type="number" min="0" required placeholder="0" class="w-full p-2.5 rounded-xl border border-teal-200 text-sm bg-white focus:ring-2 focus:ring-teal-500 outline-none">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-teal-900 mb-1">คะแนนเต็ม <span class="text-rose-500">*</span></label>
+              <input id="fTotal" type="number" min="1" value="20" required class="w-full p-2.5 rounded-xl border border-teal-200 text-sm bg-white focus:ring-2 focus:ring-teal-500 outline-none">
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-semibold text-teal-900 mb-1">ความแม่นยำออกเสียง AI (%) (ถ้ามี)</label>
+              <input id="fAiScore" type="number" min="0" max="100" placeholder="เช่น 88" class="w-full p-2.5 rounded-xl border border-teal-200 text-sm bg-white focus:ring-2 focus:ring-teal-500 outline-none">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-teal-900 mb-1">ระยะเวลาเรียน/สอบ (นาที)</label>
+              <input id="fDuration" type="number" min="0" value="30" class="w-full p-2.5 rounded-xl border border-teal-200 text-sm bg-white focus:ring-2 focus:ring-teal-500 outline-none">
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-teal-900 mb-1">ข้อสังเกต / ปัญหาที่พบจากการเรียน (สำหรับปรับปรุงหลักสูตร)</label>
+            <textarea id="fNote" rows="2" placeholder="เช่น ออกเสียงอักษรยาวีได้คล่องขึ้น แต่ยังสับสนศัพท์ทางการค้าบางคำ..." class="w-full p-2.5 rounded-xl border border-teal-200 text-sm bg-white focus:ring-2 focus:ring-teal-500 outline-none"></textarea>
+          </div>
+
+          <button id="btnSaveRecord" type="submit" class="w-full py-3 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-semibold text-sm shadow transition">
+            บันทึกข้อมูลจริงลงระบบ
+          </button>
+          <div id="saveAlert" class="hidden p-3 rounded-xl text-sm text-center font-medium"></div>
+        </form>
+      </div>
+    </section>
+
+    <!-- PAGE 3: DASHBOARD (PRE vs POST) -->
+    <section id="page-dashboard" class="hidden space-y-5">
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <div class="mint-card rounded-2xl p-4">
+          <p class="text-xs text-teal-700 font-medium">รายการบันทึกทั้งหมด</p>
+          <p id="dTotal" class="text-2xl font-bold text-teal-900 mt-1">0</p>
+          <p id="dCounts" class="text-[11px] text-slate-500 mt-0.5">Pre: 0 • Post: 0</p>
+        </div>
+        <div class="mint-card rounded-2xl p-4">
+          <p class="text-xs text-slate-600 font-medium">ค่าเฉลี่ย Pre-test</p>
+          <p id="dPre" class="text-2xl font-bold text-slate-700 mt-1">0%</p>
+          <p class="text-[11px] text-slate-500 mt-0.5">ก่อนการพัฒนา</p>
+        </div>
+        <div class="mint-card rounded-2xl p-4">
+          <p class="text-xs text-emerald-700 font-medium">ค่าเฉลี่ย Post-test</p>
+          <p id="dPost" class="text-2xl font-bold text-emerald-700 mt-1">0%</p>
+          <p class="text-[11px] text-emerald-600 mt-0.5">หลังการพัฒนา</p>
+        </div>
+        <div class="mint-card rounded-2xl p-4">
+          <p class="text-xs text-teal-700 font-medium">พัฒนาการเฉลี่ย (Gain)</p>
+          <p id="dGain" class="text-2xl font-bold text-teal-700 mt-1">0%</p>
+          <p class="text-[11px] text-teal-600 mt-0.5">Post ลบ Pre</p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <div class="mint-card rounded-2xl p-4 lg:col-span-2">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-sm font-bold text-teal-900">เปรียบเทียบคะแนนเฉลี่ย Pre-test vs Post-test รายตำบล</h3>
+            <button onclick="refreshAllData()" class="text-xs text-teal-700 underline hover:text-teal-900">↻ ดึงข้อมูลล่าสุด</button>
+          </div>
+          <div class="h-72 w-full">
+            <canvas id="chartSubdistrict"></canvas>
+          </div>
+        </div>
+        <div class="mint-card rounded-2xl p-4">
+          <h3 class="text-sm font-bold text-teal-900 mb-3">เปรียบเทียบรายจังหวัด</h3>
+          <div class="h-72 w-full">
+            <canvas id="chartProvince"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE 4: DATA TABLE & EXPORT -->
+    <section id="page-table" class="hidden space-y-4">
+      <div class="mint-card rounded-2xl p-4 md:p-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div>
+            <h2 class="text-base font-bold text-teal-900">ทะเบียนข้อมูลการบันทึกจริงทั้งหมด</h2>
+            <p class="text-xs text-teal-700">สามารถค้นหา กรอง และส่งออกเป็นไฟล์ CSV เพื่อนำไปวิเคราะห์ต่อได้ทันที</p>
+          </div>
+          <div class="flex gap-2">
+            <input id="searchBox" oninput="renderTable()" type="text" placeholder="ค้นหาชื่อ / ตำบล..." class="px-3 py-1.5 rounded-xl border border-teal-200 text-xs bg-white">
+            <button onclick="exportToCSV()" class="px-3 py-1.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs font-semibold">
+              ⬇ ส่งออก CSV
+            </button>
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="bg-teal-50 text-teal-900 border-b border-teal-200">
+                <th class="p-2.5">วันที่-เวลา</th>
+                <th class="p-2.5">รหัส</th>
+                <th class="p-2.5">ชื่อ-นามสกุล</th>
+                <th class="p-2.5">ตำบล / จังหวัด</th>
+                <th class="p-2.5">กลุ่มเป้าหมาย</th>
+                <th class="p-2.5">ประเภท</th>
+                <th class="p-2.5 text-right">คะแนน</th>
+                <th class="p-2.5 text-right">ร้อยละ</th>
+                <th class="p-2.5 text-right">AI (%)</th>
+              </tr>
+            </thead>
+            <tbody id="dataTableBody" class="divide-y divide-teal-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- API Settings Modal -->
+  <div id="settingsModal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-2xl p-6 max-w-lg w-full shadow-2xl border border-teal-100">
+      <h3 class="text-base font-bold text-teal-900 mb-1">ตั้งค่าการเชื่อมต่อ Google Apps Script API</h3>
+      <p class="text-xs text-slate-600 mb-4">วาง Web App URL (ลงท้ายด้วย <code>/exec</code>) เพื่อให้หน้าเว็บนี้บันทึกลง Google Sheets จริงโดยตรง</p>
+      <input id="apiUrlInput" type="url" placeholder="https://script.google.com/macros/s/AKfycbxy-3F2uXHxNrukxyc0sLA8VY368kdvHt61-VvXCOua5jVFHDzvzrp3R23m3iP6h-nr/exec" class="w-full p-2.5 rounded-xl border border-teal-300 text-xs mb-4 focus:ring-2 focus:ring-teal-500 outline-none">
+      <div class="flex justify-end gap-2">
+        <button onclick="closeSettingsModal()" class="px-4 py-2 rounded-xl text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200">ยกเลิก</button>
+        <button onclick="saveApiUrl()" class="px-4 py-2 rounded-xl text-xs font-semibold text-white bg-teal-700 hover:bg-teal-800">บันทึกและเชื่อมต่อ</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // ตั้งค่า URL เริ่มต้นตรงนี้ (หรือกดปุ่ม "ตั้งค่า API" บนหน้าเว็บได้เลย)
+    // =========================================================================
+    const DEFAULT_GAS_URL = "";
+
+    const PILOT_SUBDISTRICTS = [
+      { name: 'ต.รูสะมิแล (เมืองปัตตานี)', province: 'ปัตตานี' },
+      { name: 'ต.ปูยุด (เมืองปัตตานี)', province: 'ปัตตานี' },
+      { name: 'ต.โคกโพธิ์ (โคกโพธิ์)', province: 'ปัตตานี' },
+      { name: 'ต.สายบุรี (สายบุรี)', province: 'ปัตตานี' },
+      { name: 'ต.สะเตง (เมืองยะลา)', province: 'ยะลา' },
+      { name: 'ต.เบตง (เบตง)', province: 'ยะลา' },
+      { name: 'ต.รามัน (รามัน)', province: 'ยะลา' },
+      { name: 'ต.บางนาค (เมืองนราธิวาส)', province: 'นราธิวาส' },
+      { name: 'ต.สุไหงโก-ลก (สุไหงโก-ลก)', province: 'นราธิวาส' },
+      { name: 'ต.ตากใบ (ตากใบ)', province: 'นราธิวาส' }
+    ];
+
+    let allRecords = [];
+    let chartSub = null;
+    let chartProv = null;
+
+    function getApiUrl() {
+      return localStorage.getItem('nmlp_gas_url') || DEFAULT_GAS_URL;
+    }
+
+    function updateConnBadge() {
+      const url = getApiUrl();
+      const badge = document.getElementById('connBadge');
+      if (url && url.startsWith('https://script.google.com/')) {
+        badge.textContent = '● เชื่อมต่อ Google Sheets จริงแล้ว';
+        badge.className = 'text-xs px-3 py-1.5 rounded-full bg-emerald-100 text-emerald-800 font-medium';
+      } else {
+        badge.textContent = '● บันทึกในเบราว์เซอร์ (ยังไม่ใส่ API URL)';
+        badge.className = 'text-xs px-3 py-1.5 rounded-full bg-amber-100 text-amber-800 font-medium';
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('fSubdistrict').innerHTML = PILOT_SUBDISTRICTS
+        .map(s => `<option value="${s.name}">${s.name} — จ.${s.province}</option>`).join('');
+      updateConnBadge();
+      refreshAllData();
+    });
+
+    function switchPage(page) {
+      ['home', 'record', 'dashboard', 'table'].forEach(p => {
+        document.getElementById('page-' + p).classList.toggle('hidden', p !== page);
+        document.getElementById('nav-' + p).classList.toggle('active', p === page);
+      });
+      if (page === 'dashboard') {
+        setTimeout(() => {
+          if (chartSub) chartSub.resize();
+          if (chartProv) chartProv.resize();
+        }, 150);
+      }
+    }
+
+    function openSettingsModal() {
+      document.getElementById('apiUrlInput').value = getApiUrl();
+      document.getElementById('settingsModal').classList.remove('hidden');
+    }
+    function closeSettingsModal() {
+      document.getElementById('settingsModal').classList.add('hidden');
+    }
+    function saveApiUrl() {
+      const val = document.getElementById('apiUrlInput').value.trim();
+      if (val) localStorage.setItem('nmlp_gas_url', val);
+      else localStorage.removeItem('nmlp_gas_url');
+      updateConnBadge();
+      closeSettingsModal();
+      refreshAllData();
+    }
+
+    async function callGas(action, data = {}) {
+      const url = getApiUrl();
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action, data })
+      });
+      return await res.json();
+    }
+
+    async function refreshAllData() {
+      const url = getApiUrl();
+      if (url && url.startsWith('https://script.google.com/')) {
+        try {
+          const res = await callGas('getAllRecords');
+          if (res && Array.isArray(res.records)) {
+            allRecords = res.records;
+          }
+        } catch (err) {
+          console.error('Fetch error:', err);
+          allRecords = JSON.parse(localStorage.getItem('nmlp_real_records') || '[]');
+        }
+      } else {
+        allRecords = JSON.parse(localStorage.getItem('nmlp_real_records') || '[]');
+      }
+      computeAndRenderAll();
+    }
+
+    async function handleRecordSubmit(e) {
+      e.preventDefault();
+      const subName = document.getElementById('fSubdistrict').value;
+      const subObj = PILOT_SUBDISTRICTS.find(s => s.name === subName) || { province: '' };
+      const score = Number(document.getElementById('fScore').value);
+      const total = Number(document.getElementById('fTotal').value) || 1;
+      const pct = Math.round((score / total) * 100);
+
+      const record = {
+        timestamp: new Date().toLocaleString('th-TH'),
+        userId: document.getElementById('fUserId').value.trim() || ('NMLP-' + Math.floor(10000 + Math.random() * 90000)),
+        fullName: document.getElementById('fFullName').value.trim(),
+        province: subObj.province,
+        subdistrict: subName,
+        targetGroup: document.getElementById('fGroup').value,
+        testType: document.getElementById('fTestType').value,
+        score: score,
+        total: total,
+        percentage: pct,
+        aiScore: document.getElementById('fAiScore').value ? Number(document.getElementById('fAiScore').value) : '',
+        durationMin: Number(document.getElementById('fDuration').value) || 0,
+        note: document.getElementById('fNote').value.trim()
+      };
+
+      const btn = document.getElementById('btnSaveRecord');
+      btn.disabled = true;
+      btn.textContent = 'กำลังบันทึกข้อมูล...';
+
+      const alertBox = document.getElementById('saveAlert');
+      const url = getApiUrl();
+
+      if (url && url.startsWith('https://script.google.com/')) {
+        try {
+          const res = await callGas('saveRecord', record);
+          if (res && res.success) {
+            await refreshAllData();
+            alertBox.className = 'p-3 rounded-xl text-sm text-center font-medium bg-emerald-50 text-emerald-800 border border-emerald-200';
+            alertBox.textContent = `บันทึกลง Google Sheets สำเร็จ! (${record.fullName} • ${record.testType}: ${pct}%)`;
+            document.getElementById('recordForm').reset();
+            document.getElementById('fTotal').value = 20;
+          } else {
+            throw new Error(res.message || 'Save failed');
+          }
+        } catch (err) {
+          alertBox.className = 'p-3 rounded-xl text-sm text-center font-medium bg-rose-50 text-rose-800 border border-rose-200';
+          alertBox.textContent = 'ไม่สามารถเชื่อมต่อ API ได้ กรุณาตรวจสอบ URL ในเมนูตั้งค่า API';
+        }
+      } else {
+        allRecords.unshift(record);
+        localStorage.setItem('nmlp_real_records', JSON.stringify(allRecords));
+        computeAndRenderAll();
+        alertBox.className = 'p-3 rounded-xl text-sm text-center font-medium bg-emerald-50 text-emerald-800 border border-emerald-200';
+        alertBox.textContent = `บันทึกข้อมูลจริงในเครื่องสำเร็จ! (${record.fullName} • ${record.testType}: ${pct}%)`;
+        document.getElementById('recordForm').reset();
+        document.getElementById('fTotal').value = 20;
+      }
+
+      alertBox.classList.remove('hidden');
+      btn.disabled = false;
+      btn.textContent = 'บันทึกข้อมูลจริงลงระบบ';
+    }
+
+    function computeAndRenderAll() {
+      const preList = allRecords.filter(r => r.testType === 'Pre-test');
+      const postList = allRecords.filter(r => r.testType === 'Post-test');
+      const avg = arr => arr.length ? Math.round(arr.reduce((s, r) => s + Number(r.percentage || 0), 0) / arr.length) : 0;
+
+      const avgPre = avg(preList);
+      const avgPost = avg(postList);
+      const gain = (preList.length && postList.length) ? (avgPost - avgPre) : 0;
+      const gainText = (gain > 0 ? '+' : '') + gain + '%';
+
+      // Home KPIs
+      document.getElementById('homeTotal').textContent = allRecords.length;
+      document.getElementById('homePre').textContent = avgPre + '%';
+      document.getElementById('homePost').textContent = avgPost + '%';
+      document.getElementById('homeGain').textContent = gainText;
+
+      // Dashboard KPIs
+      document.getElementById('dTotal').textContent = allRecords.length;
+      document.getElementById('dCounts').textContent = `Pre: ${preList.length} • Post: ${postList.length}`;
+      document.getElementById('dPre').textContent = avgPre + '%';
+      document.getElementById('dPost').textContent = avgPost + '%';
+      document.getElementById('dGain').textContent = gainText;
+
+      // Subdistrict stats
+      const subStats = PILOT_SUBDISTRICTS.map(s => {
+        const rows = allRecords.filter(r => r.subdistrict === s.name);
+        return {
+          name: s.name,
+          short: s.name.split(' ')[0],
+          province: s.province,
+          pre: avg(rows.filter(r => r.testType === 'Pre-test')),
+          post: avg(rows.filter(r => r.testType === 'Post-test')),
+          count: rows.length
+        };
+      });
+
+      document.getElementById('homeSubdistrictList').innerHTML = subStats.map(s => `
+        <div class="p-3 rounded-xl bg-teal-50/50 border border-teal-100">
+          <p class="font-bold text-teal-900 truncate">${s.name}</p>
+          <p class="text-[11px] text-teal-600 mt-0.5">จ.${s.province} • บันทึก ${s.count} คน</p>
+          <p class="text-[11px] text-slate-600 mt-1">ก่อน ${s.pre}% → <strong class="text-emerald-700">หลัง ${s.post}%</strong></p>
+        </div>
+      `).join('');
+
+      // Subdistrict Chart
+      const ctxSub = document.getElementById('chartSubdistrict').getContext('2d');
+      if (chartSub) chartSub.destroy();
+      chartSub = new Chart(ctxSub, {
+        type: 'bar',
+        data: {
+          labels: subStats.map(s => s.short),
+          datasets: [
+            { label: 'Pre-test (%)', data: subStats.map(s => s.pre), backgroundColor: '#94A3B8', borderRadius: 6 },
+            { label: 'Post-test (%)', data: subStats.map(s => s.post), backgroundColor: '#0F766E', borderRadius: 6 }
+          ]
+        },
+        options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, max: 100 } } }
+      });
+
+      // Province Chart
+      const provs = ['ปัตตานี', 'ยะลา', 'นราธิวาส'];
+      const pPre = provs.map(p => avg(preList.filter(r => r.province === p)));
+      const pPost = provs.map(p => avg(postList.filter(r => r.province === p)));
+      const ctxProv = document.getElementById('chartProvince').getContext('2d');
+      if (chartProv) chartProv.destroy();
+      chartProv = new Chart(ctxProv, {
+        type: 'bar',
+        data: {
+          labels: provs,
+          datasets: [
+            { label: 'Pre-test (%)', data: pPre, backgroundColor: '#CBD5E1', borderRadius: 6 },
+            { label: 'Post-test (%)', data: pPost, backgroundColor: '#10B981', borderRadius: 6 }
+          ]
+        },
+        options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, max: 100 } } }
+      });
+
+      renderTable();
+    }
+
+    function renderTable() {
+      const q = (document.getElementById('searchBox').value || '').toLowerCase();
+      const filtered = allRecords.filter(r =>
+        (r.fullName || '').toLowerCase().includes(q) ||
+        (r.subdistrict || '').toLowerCase().includes(q) ||
+        (r.province || '').toLowerCase().includes(q)
+      );
+      const tbody = document.getElementById('dataTableBody');
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="9" class="p-8 text-center text-slate-400">ยังไม่มีข้อมูลการบันทึก — ไปที่แท็บ "แบบบันทึกก่อน-หลัง" เพื่อเพิ่มข้อมูลจริง</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = filtered.map(r => `
+        <tr class="hover:bg-teal-50/40">
+          <td class="p-2.5 whitespace-nowrap text-slate-500">${r.timestamp || '-'}</td>
+          <td class="p-2.5 font-mono text-[11px]">${r.userId || '-'}</td>
+          <td class="p-2.5 font-semibold text-teal-950">${r.fullName || '-'}</td>
+          <td class="p-2.5">${r.subdistrict || '-'} <span class="text-slate-400">(${r.province || '-'})</span></td>
+          <td class="p-2.5">${r.targetGroup || '-'}</td>
+          <td class="p-2.5">
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${r.testType === 'Post-test' ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-700'}">
+              ${r.testType}
+            </span>
+          </td>
+          <td class="p-2.5 text-right">${r.score}/${r.total}</td>
+          <td class="p-2.5 text-right font-bold text-teal-800">${r.percentage}%</td>
+          <td class="p-2.5 text-right">${r.aiScore !== '' && r.aiScore !== undefined ? r.aiScore + '%' : '-'}</td>
+        </tr>
+      `).join('');
+    }
+
+    function exportToCSV() {
+      if (!allRecords.length) {
+        alert('ยังไม่มีข้อมูลสำหรับส่งออก');
+        return;
+      }
+      const headers = ['Timestamp', 'User_ID', 'Full_Name', 'Province', 'Subdistrict', 'Target_Group', 'Test_Type', 'Score', 'Total', 'Percentage', 'AI_Score', 'Duration_Min', 'Note'];
+      const rows = allRecords.map(r => [
+        r.timestamp, r.userId, r.fullName, r.province, r.subdistrict, r.targetGroup, r.testType,
+        r.score, r.total, r.percentage, r.aiScore, r.durationMin, (r.note || '').replace(/"/g, '""')
+      ].map(v => `"${v ?? ''}"`).join(','));
+      const csv = '\uFEFF' + [headers.join(','), ...rows].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `NMLP_Real_Records_${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+    }
+  </script>
+</body>
+</html>
